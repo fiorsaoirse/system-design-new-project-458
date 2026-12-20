@@ -1,0 +1,7 @@
+{
+  "peakWritesPerSecond": 900,
+  "nodeWriteLimitPerSecond": 600,
+  "cities": { "1": 0.6, "2": 0.25, "3": 0.15 },
+  "history": { "1": 12000, "2": 5000, "3": 3000 },
+  "drivers": { "1": 150, "2": 80, "3": 60 }
+}

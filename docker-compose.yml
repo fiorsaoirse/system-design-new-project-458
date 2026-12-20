@@ -1,0 +1,100 @@
+# Стенд такси на нескольких узлах. Каталог решения задаёт APP_CONTEXT: у
+# студента решение лежит рядом, у проверки оно находится в code/.
+x-db: &db
+  image: postgres:18-alpine
+  environment:
+    POSTGRES_DB: taxi
+    POSTGRES_HOST_AUTH_METHOD: trust
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U postgres -d taxi"]
+    interval: 2s
+    timeout: 2s
+    retries: 40
+
+x-node: &node
+  build:
+    context: ${APP_CONTEXT:-.}
+  volumes:
+    - ${APP_CONTEXT:-.}:/app
+  init: true
+  command: node src/server.ts
+  healthcheck:
+    test: ["CMD-SHELL", "curl -fsS http://localhost:8080/health >/dev/null"]
+    interval: 2s
+    timeout: 3s
+    retries: 30
+    start_period: 5s
+
+services:
+  coordinator:
+    <<: *db
+    volumes:
+      - coordinator-data:/var/lib/postgresql
+      - ${APP_CONTEXT:-.}/db/coordinator.sql:/docker-entrypoint-initdb.d/01.sql:ro
+  db-a:
+    <<: *db
+    volumes:
+      - db-a-data:/var/lib/postgresql
+      - ${APP_CONTEXT:-.}/db/shard.sql:/docker-entrypoint-initdb.d/01.sql:ro
+  db-b:
+    <<: *db
+    volumes:
+      - db-b-data:/var/lib/postgresql
+      - ${APP_CONTEXT:-.}/db/shard.sql:/docker-entrypoint-initdb.d/01.sql:ro
+  payments-db:
+    <<: *db
+    volumes:
+      - payments-data:/var/lib/postgresql
+      - ${APP_CONTEXT:-.}/db/payments.sql:/docker-entrypoint-initdb.d/01.sql:ro
+
+  # Gateway. Направляет запросы по карте размещения, внутри сети он gateway.
+  app:
+    <<: *node
+    ports: ["127.0.0.1:${WEB_PORT:-8080}:8080"]
+    networks:
+      default:
+        aliases: [gateway]
+    environment:
+      ROLE: gateway
+      DATABASE_URL: postgres://postgres@coordinator/taxi
+    depends_on:
+      coordinator: {condition: service_healthy}
+  node-a:
+    <<: *node
+    environment:
+      ROLE: shard
+      NODE_NAME: node-a
+      DATABASE_URL: postgres://postgres@db-a/taxi
+    depends_on:
+      db-a: {condition: service_healthy}
+  node-b:
+    <<: *node
+    environment:
+      ROLE: shard
+      NODE_NAME: node-b
+      DATABASE_URL: postgres://postgres@db-b/taxi
+    depends_on:
+      db-b: {condition: service_healthy}
+  payments:
+    <<: *node
+    environment:
+      ROLE: payments
+      DATABASE_URL: postgres://postgres@payments-db/taxi
+    depends_on:
+      payments-db: {condition: service_healthy}
+  # Отправитель команд outbox. Своего HTTP у него нет, кроме /health.
+  worker:
+    <<: *node
+    environment:
+      ROLE: worker
+      DATABASE_URL: postgres://postgres@coordinator/taxi
+    depends_on:
+      app: {condition: service_healthy}
+      payments: {condition: service_healthy}
+
+# Данные баз переживают make down, их удаляет make reset.
+volumes:
+  coordinator-data:
+  db-a-data:
+  db-b-data:
+  payments-data:

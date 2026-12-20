@@ -1,0 +1,77 @@
+{
+  "name": "async-loss",
+  "events": [
+    {
+      "elapsedMs": 9593,
+      "action": "ready",
+      "seconds": 9.417778208000003,
+      "primary": "p1"
+    },
+    {
+      "elapsedMs": 9993,
+      "action": "ack",
+      "id": "before",
+      "driver": 1,
+      "host": "router"
+    },
+    {
+      "elapsedMs": 11607,
+      "action": "replication-blocked"
+    },
+    {
+      "elapsedMs": 11846,
+      "action": "ack",
+      "id": "gap-0",
+      "driver": 10,
+      "host": "p1"
+    },
+    {
+      "elapsedMs": 12025,
+      "action": "ack",
+      "id": "gap-1",
+      "driver": 11,
+      "host": "p1"
+    },
+    {
+      "elapsedMs": 12216,
+      "action": "ack",
+      "id": "gap-2",
+      "driver": 12,
+      "host": "p1"
+    },
+    {
+      "elapsedMs": 12462,
+      "action": "primary-stopped"
+    },
+    {
+      "elapsedMs": 32873,
+      "action": "new-primary",
+      "old": "p1",
+      "fresh": "p2",
+      "failoverSeconds": 20.410643541
+    },
+    {
+      "elapsedMs": 32953,
+      "action": "ack",
+      "id": "after",
+      "driver": 2,
+      "host": "router"
+    },
+    {
+      "elapsedMs": 37261,
+      "action": "former-primary-is-replica",
+      "rows": [
+        {
+          "operation_id": "after",
+          "driver_id": 2,
+          "generation": 0
+        },
+        {
+          "operation_id": "before",
+          "driver_id": 1,
+          "generation": 0
+        }
+      ]
+    }
+  ]
+}

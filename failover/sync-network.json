@@ -1,0 +1,62 @@
+{
+  "name": "sync-network",
+  "events": [
+    {
+      "elapsedMs": 10714,
+      "action": "ready",
+      "seconds": 10.518736042,
+      "primary": "p3"
+    },
+    {
+      "elapsedMs": 11066,
+      "action": "ack",
+      "id": "before",
+      "driver": 1,
+      "host": "router"
+    },
+    {
+      "elapsedMs": 11536,
+      "action": "dcs-network-disconnected"
+    },
+    {
+      "elapsedMs": 31955,
+      "action": "new-primary",
+      "old": "p3",
+      "fresh": "p1",
+      "failoverSeconds": 20.418814374999997
+    },
+    {
+      "elapsedMs": 32031,
+      "action": "ack",
+      "id": "after",
+      "driver": 2,
+      "host": "router"
+    },
+    {
+      "elapsedMs": 32427,
+      "action": "old-connection-closed",
+      "exit": 2
+    },
+    {
+      "elapsedMs": 32622,
+      "action": "old-write",
+      "result": "rejected"
+    },
+    {
+      "elapsedMs": 38632,
+      "action": "former-primary-is-replica",
+      "rows": [
+        {
+          "operation_id": "after",
+          "driver_id": 2,
+          "generation": 0
+        },
+        {
+          "operation_id": "before",
+          "driver_id": 1,
+          "generation": 0
+        }
+      ]
+    }
+  ]
+}

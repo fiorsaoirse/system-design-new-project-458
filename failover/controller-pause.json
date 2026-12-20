@@ -1,0 +1,77 @@
+{
+  "name": "controller-pause",
+  "events": [
+    {
+      "elapsedMs": 5515,
+      "action": "ready",
+      "seconds": 5.390900207999992,
+      "primary": "p2"
+    },
+    {
+      "elapsedMs": 5801,
+      "action": "ack",
+      "id": "before",
+      "driver": 1,
+      "host": "router"
+    },
+    {
+      "elapsedMs": 6673,
+      "action": "patroni-paused",
+      "processState": "T",
+      "postgresStillRunning": true
+    },
+    {
+      "elapsedMs": 29622,
+      "action": "new-primary",
+      "old": "p2",
+      "fresh": "p1",
+      "failoverSeconds": 22.9482745
+    },
+    {
+      "elapsedMs": 29720,
+      "action": "ack",
+      "id": "after",
+      "driver": 2,
+      "host": "router"
+    },
+    {
+      "elapsedMs": 30133,
+      "action": "old-write",
+      "result": "accepted",
+      "id": "stale-writer",
+      "existingConnection": true
+    },
+    {
+      "elapsedMs": 30308,
+      "action": "old-snapshot",
+      "rows": [
+        {
+          "operation_id": "before",
+          "driver_id": 1,
+          "generation": 0
+        },
+        {
+          "operation_id": "stale-writer",
+          "driver_id": 99,
+          "generation": 0
+        }
+      ]
+    },
+    {
+      "elapsedMs": 35036,
+      "action": "former-primary-is-replica",
+      "rows": [
+        {
+          "operation_id": "after",
+          "driver_id": 2,
+          "generation": 0
+        },
+        {
+          "operation_id": "before",
+          "driver_id": 1,
+          "generation": 0
+        }
+      ]
+    }
+  ]
+}
